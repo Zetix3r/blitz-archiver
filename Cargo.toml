@@ -2,9 +2,10 @@
 name = "blitz"
 version = "1.0.0"
 edition = "2021"
-description = "BLITZ — szybki archiwizator plików (.blz) z FastCDC, AVX2 rANS8 i AES-256-GCM"
+description = "BLITZ — fast multithreaded Windows file archiver (.blz) with FastCDC, AVX2 rANS8, and AES-256-GCM"
 license = "MIT"
 readme = "README.md"
+repository = "https://github.com/Zetix3r/blitz-archiver"
 
 [dependencies]
 aes-gcm = { version = "0.10", features = ["zeroize"] }

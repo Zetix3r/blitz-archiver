@@ -67,7 +67,7 @@ New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
 
 Copy-Item $blitzExe (Join-Path $stageDir 'blitz.exe')
 Copy-Item $guiExe   (Join-Path $stageDir 'blitz-gui.exe')
-foreach ($f in @('install_menu.ps1', 'uninstall_menu.ps1', 'blitz_shell.ps1', 'README.md', 'CHANGELOG.md', 'LICENSE')) {
+foreach ($f in @('install_menu.ps1', 'uninstall_menu.ps1', 'blitz_shell.ps1', 'README.md', 'README.pl.md', 'CHANGELOG.md', 'LICENSE')) {
     Copy-Item (Join-Path $root $f) (Join-Path $stageDir $f)
 }
 

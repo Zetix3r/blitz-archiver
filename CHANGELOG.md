@@ -1,26 +1,26 @@
-# Historia zmian (CHANGELOG)
+# Changelog
 
 ## [1.0.0] - 2026-12-20
 
-Pierwsze stabilne wydanie produkcyjne **BLITZ v1.0.0** dla Windows x64 (CLI + GUI).
+First stable production release of **BLITZ v1.0.0** for Windows x64 (CLI + GUI).
 
-### Nowości
-- **GUI — anulowanie operacji (`Anuluj` / `Esc`):** bezpieczne, bezblokadowe przerywanie pakowania, rozpakowywania i ekstrakcji pojedynczego pliku z natychmiastowym sprzątaniem niekompletnego archiwum `.blz` oraz nieukończonych plików sparse.
-- **GUI — wieloplikowy Drag & Drop i lista źródeł:** przeciąganie wielu plików i folderów naraz (z `Shift`/`Ctrl` dopisywanie do bieżącej listy), wielokrotny wybór w oknach dialogowych, przewijana lista źródeł oraz obsługa wielu ścieżek przekazanych w argumentach startowych.
-- **Wyższy stopień kompresji L3 i L4:**
-  - optymalna normalizacja tablic częstości rANS8 minimalizująca dywergencję KL (w pełni kompatybilna z dotychczasowym dekoderem AVX2),
-  - nowy bijektywny 24-bitowy filtr **`BCJ2`** dla kodu x86/x64 oraz 3-punktowy selektor filtrów dla L3/L4,
-  - tryb 64-kontekstowych literałów **`LIT64`** (`SUB_COMP_LIT64`),
-  - głębszy parser L3 (Hash4 1 MiB, 2-way Hash3/Hash7, double-lazy) oraz 3-przebiegowy optymalny parser DP L4 z drzewem binarnym **BT4** (4 MiB) + 4-way Hash7 (16 MiB).
-- **Zero-VDL unpack na NTFS:** uporządkowany zapis bloków w `pack`, 3-stopniowy zapis wieloblokowy w `unpack`/`extract` (`FileAllocationInfo`, buforowanie niewielkich skoków dedup w RAM, asynchroniczne `FSCTL_SET_SPARSE` dla dużych rozrzutów) oraz odciążenie wątku zapisującego z `VirtualFree`.
-- **Przenośna dystrybucja `v1.0.0`:** skrypty `install_menu.ps1`, `uninstall_menu.ps1` i `blitz_shell.ps1` działają zarówno w repozytorium, jak i w paczce przenośnej; dodano skrypt wydaniowy `package_release.ps1` generujący archiwum ZIP i `SHA256SUMS.txt`.
+### Highlights
+- **GUI — Non-blocking operation cancellation (`Cancel` / `Esc`):** safely interrupts packing, unpacking, and single-file extraction with immediate cleanup of incomplete `.blz` archives and partial sparse files.
+- **GUI — Multi-file Drag & Drop and source list:** drop multiple files and folders at once (hold `Shift`/`Ctrl` to append to the current list), multi-select in file dialogs, scrollable source list, and support for multiple startup CLI paths.
+- **Stronger L3 and L4 compression:**
+  - KL-optimal rANS8 frequency table normalization (fully backward-compatible with the existing AVX2 decoder),
+  - new bijective 24-bit **`BCJ2`** filter for x86/x64 executables and a 3-point filter selector for L3/L4,
+  - 64-context literal coding mode **`LIT64`** (`SUB_COMP_LIT64`),
+  - deeper L3 parser (1 MiB Hash4, 2-way Hash3/Hash7, double-lazy) and 3-pass optimal DP parser for L4 with a 4 MiB **BT4** binary tree + 16 MiB 4-way Hash7.
+- **Zero-VDL unpack on NTFS:** ordered block writes during `pack`, 3-tier multi-block writes during `unpack`/`extract` (`FileAllocationInfo`, RAM buffering for small dedup jumps, async `FSCTL_SET_SPARSE` for large scattered extents), and offloaded `VirtualFree` cleanup off the writer thread.
+- **Portable `v1.0.0` distribution:** `install_menu.ps1`, `uninstall_menu.ps1`, and `blitz_shell.ps1` work both from the source repo and inside the portable ZIP; added `package_release.ps1` with automated smoke testing and `SHA256SUMS.txt` generation.
 
-### Bezpieczeństwo i integralność
-- Ścisła walidacja wszystkich pól `BlockHeader` (`block_id`, `compressed_size`, `uncompressed_size`, `xxh3_64`, `codec_id`, `filter_id`) przed alokacją buforów w `unpack` i `extract`.
-- Ochrona przed bombami OOM w indeksie (`FooterIndex`), nagłówkach bloków oraz strumieniach `BlitzV2`/`BlitzV3`/`FastLz` (limity alokacji + arytmetyka `checked_add`).
-- Utwardzenie `sanitize_rel_path()` przeciwko atakom Zip-Slip na Windows (`..`, ścieżki absolutne, UNC `\\`, litery dysków, strumienie NTFS ADS `:`, znaki sterujące, nazwy zastrzeżone `CON`/`NUL`/`COM1-9`/`LPT1-9`).
-- Wiązanie metadanych bloku przez AAD w AES-256-GCM (odporność na podmianę i przestawianie bloków), pełne czyszczenie haseł i podkluczy AES/GHASH (`aes-gcm` z feature `zeroize` + `ArchiveKey::drop`) oraz bezpieczne przekazywanie hasła przez `--password-stdin` w CLI.
-- Rozwijane podmenu kontekstowe **`BLITZ >`** w Eksploratorze Windows (z `Dodaj do archiwum...`, poziomami L2/L3/L4 oraz rozpakowywaniem dla `.blz`).
+### Security & Integrity
+- Strict pre-allocation validation of all `BlockHeader` fields (`block_id`, `compressed_size`, `uncompressed_size`, `xxh3_64`, `codec_id`, `filter_id`) during `unpack` and `extract`.
+- OOM-bomb protection across `FooterIndex`, block headers, and `BlitzV2`/`BlitzV3`/`FastLz` streams (allocation caps + checked arithmetic).
+- Hardened `sanitize_rel_path()` against Windows Zip-Slip and filesystem tricks (`..`, absolute paths, UNC `\\`, drive prefixes, NTFS ADS `:`, control characters, reserved device names `CON`/`NUL`/`COM1-9`/`LPT1-9`).
+- Block-header AAD binding in AES-256-GCM (prevents block swapping and tampering), automatic memory zeroization of passphrases and AES/GHASH subkeys (`aes-gcm` `zeroize` feature + `ArchiveKey::drop`), and safe CLI password input via `--password-stdin`.
+- Cascading **`BLITZ >`** Windows Explorer context menu (`Add to archive...`, L2/L3/L4 presets, and extraction actions for `.blz` files).
 
-### Kompatybilność
-- Zachowano 100% kompatybilności wstecznej odczytu dla archiwów `BLZ1`, `BLZ2` i `BLZ3`.
+### Compatibility
+- 100% backward-compatible read support for `BLZ1`, `BLZ2`, and `BLZ3` archives.

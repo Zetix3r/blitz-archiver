@@ -1,0 +1,26 @@
+[package]
+name = "blitz"
+version = "1.0.0"
+edition = "2021"
+description = "BLITZ — szybki archiwizator plików (.blz) z FastCDC, AVX2 rANS8 i AES-256-GCM"
+license = "MIT"
+readme = "README.md"
+
+[dependencies]
+aes-gcm = { version = "0.10", features = ["zeroize"] }
+anyhow = "1"
+argon2 = "0.5"
+clap = { version = "4", features = ["derive"] }
+crossbeam-channel = "0.5"
+eframe = "0.33"
+getrandom = "0.2"
+rfd = "0.17"
+walkdir = "2"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+zeroize = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
